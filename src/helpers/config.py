@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     APP_VERSION: str
     OPENAI_API_KEY: str
 
+    FILE_ALLOWED_TYPES: list[str]
+    FILE_MAX_SIZE: int
+
 
 def get_settings() -> Settings:
-    return Settings() # type: ignore
+    return Settings()  # type: ignore
