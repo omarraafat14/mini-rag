@@ -28,7 +28,7 @@ async def upload_data(
             {"error": message.value},
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    file_path = data_controller.generate_unique_filename(
+    file_path, file_id = data_controller.generate_unique_filepath(
         file.filename,
         project_id,
     )
@@ -49,6 +49,7 @@ async def upload_data(
     return {
         "project_id": project_id,
         "filename": file.filename,
+        "file_id": file_id,
         "content_type": file.content_type,
         "app_name": app_settings.APP_NAME,
         "app_version": app_settings.APP_VERSION,
