@@ -5,8 +5,10 @@ import aiofiles
 from fastapi import APIRouter, Depends, File, UploadFile, status
 from fastapi.responses import JSONResponse
 
-from controllers import DataController
+from controllers import DataController, ProcessController
 from helpers.config import Settings, get_settings
+
+from .schemes import ProcessRequest
 
 data_router = APIRouter(
     prefix="/api/v1/data",
@@ -55,3 +57,25 @@ async def upload_data(
         "app_version": app_settings.APP_VERSION,
         "signal": "File uploaded successfully",
     }
+
+
+@data_router.post("/process/{project_id}")
+async def process(
+    project_id: str,
+    request: ProcessRequest,
+    app_settings: Annotated[Settings, Depends(get_settings)],
+):
+    file_id = request.file_id
+    chunk_size = request.chunk_size or app_settings.FILE_DEFAULT_CHUNK_SIZE
+    overlap_size = request.overlap_size or app_settings.FILE_DEFAULT_OVERLAP_SIZE
+    process_controller = ProcessController(project_id)
+    # file_content = process_controller.get_file_content(file_id)
+    file_chunks = process_controller.process_file_content(
+        file_id, chunk_size=chunk_size, overlap_size=overlap_size
+    )
+    if not file_chunks:
+        return JSONResponse(
+            {"error": "Failed to process file"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    return file_chunks
