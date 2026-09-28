@@ -1,6 +1,8 @@
-import os
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from helpers.config import Settings, get_settings
 
 base_router = APIRouter(
     prefix="/api/v1",
@@ -9,9 +11,9 @@ base_router = APIRouter(
 
 
 @base_router.get("/")
-async def read_root():
-    app_name = os.getenv("APP_NAME", "Mini RAG")
-    app_version = os.getenv("APP_VERSION", "1.0.0")
+async def read_root(app_settings: Annotated[Settings, Depends(get_settings)]):
+    app_name = app_settings.APP_NAME
+    app_version = app_settings.APP_VERSION
     return {
         "app_name": app_name,
         "app_version": app_version,
