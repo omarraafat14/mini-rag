@@ -1,4 +1,3 @@
-import os
 from typing import Annotated
 
 import aiofiles
@@ -20,16 +19,17 @@ async def upload_data(
     file: Annotated[UploadFile, File()],
     app_settings: Annotated[Settings, Depends(get_settings)],
 ):
-    # Here you can handle the uploaded file and project_id as needed
-    # For example, you can save the file to a specific location or process it
-    is_valid, message = DataController().validate_uploaded_file(file)
+    data_controller = DataController()
+    is_valid, message = data_controller.validate_uploaded_file(file)
     if not is_valid:
         return JSONResponse(
             {"error": message.value},
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    project_dir_path = ProjectController().get_project_path(project_id)
-    file_path = os.path.join(project_dir_path, file.filename)
+    file_path = data_controller.generate_unique_filename(
+        file.filename,
+        project_id,
+    )
 
     ## Chinking
     chunk_size = app_settings.FILE_DEFAULT_CHUNK_SIZE
