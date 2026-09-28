@@ -57,3 +57,9 @@ A typical workflow ingests documents, splits them into chunks, indexes embedding
 - Make sure the virtual environment is active.
 - Check that your Python version and installed dependencies meet the project requirements.
 - Confirm that all required environment variables are configured.
+
+
+## Run FastAPI server
+```bash
+$ uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
