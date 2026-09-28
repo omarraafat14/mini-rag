@@ -1,16 +1,18 @@
+import logging
 from typing import Annotated
 
 import aiofiles
 from fastapi import APIRouter, Depends, File, UploadFile, status
 from fastapi.responses import JSONResponse
 
-from controllers import DataController, ProjectController
+from controllers import DataController
 from helpers.config import Settings, get_settings
 
 data_router = APIRouter(
     prefix="/api/v1/data",
     tags=["api_v1", "data"],
 )
+logger = logging.getLogger(__name__)
 
 
 @data_router.post("/upload/{project_id}")
@@ -33,9 +35,16 @@ async def upload_data(
 
     ## Chinking
     chunk_size = app_settings.FILE_DEFAULT_CHUNK_SIZE
-    async with aiofiles.open(file_path, "wb") as f:
-        while chunk := await file.read(chunk_size):
-            await f.write(chunk)
+    try:
+        async with aiofiles.open(file_path, "wb") as f:
+            while chunk := await file.read(chunk_size):
+                await f.write(chunk)
+    except Exception as e:
+        logger.error(f"Failed to save file: {e!s}")
+        return JSONResponse(
+            {"error": "Failed to save file"},
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
 
     return {
         "project_id": project_id,
