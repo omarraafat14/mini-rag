@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     FILE_DEFAULT_CHUNK_SIZE: int
     FILE_DEFAULT_OVERLAP_SIZE: int
 
+    MONGODB_URL: str
+    MONGODB_DATABASE: str
+
 
 def get_settings() -> Settings:
     return Settings()  # type: ignore
