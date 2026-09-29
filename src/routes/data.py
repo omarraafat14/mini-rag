@@ -2,11 +2,15 @@ import logging
 from typing import Annotated
 
 import aiofiles
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Request, UploadFile, status
 from fastapi.responses import JSONResponse
 
 from controllers import DataController, ProcessController
 from helpers.config import Settings, get_settings
+from models import ResponseStatus
+from models.ChunkModel import ChunkModel
+from models.db_schemes import DataChunk
+from models.ProjectModel import ProjectModel
 
 from .schemes import ProcessRequest
 
@@ -19,10 +23,14 @@ logger = logging.getLogger(__name__)
 
 @data_router.post("/upload/{project_id}")
 async def upload_data(
+    request: Request,
     project_id: str,
     file: Annotated[UploadFile, File()],
     app_settings: Annotated[Settings, Depends(get_settings)],
 ):
+    project_model = ProjectModel(request.app.state.db)
+    project = await project_model.get_or_create_project(project_id)
+
     data_controller = DataController()
     is_valid, message = data_controller.validate_uploaded_file(file)
     if not is_valid:
@@ -49,25 +57,28 @@ async def upload_data(
         )
 
     return {
-        "project_id": project_id,
-        "filename": file.filename,
+        # "project_id": str(project.id),
         "file_id": file_id,
-        "content_type": file.content_type,
-        "app_name": app_settings.APP_NAME,
-        "app_version": app_settings.APP_VERSION,
-        "signal": "File uploaded successfully",
+        "signal": ResponseStatus.FILE_UPLOAD_SUCCESS.value,
     }
 
 
 @data_router.post("/process/{project_id}")
 async def process(
+    request: Request,
     project_id: str,
-    request: ProcessRequest,
+    process_request: ProcessRequest,
     app_settings: Annotated[Settings, Depends(get_settings)],
 ):
-    file_id = request.file_id
-    chunk_size = request.chunk_size or app_settings.FILE_DEFAULT_CHUNK_SIZE
-    overlap_size = request.overlap_size or app_settings.FILE_DEFAULT_OVERLAP_SIZE
+    project_model = ProjectModel(request.app.state.db)
+    project = await project_model.get_or_create_project(project_id)
+
+    chunk_model = ChunkModel(request.app.state.db)
+
+    file_id = process_request.file_id
+    chunk_size = process_request.chunk_size or app_settings.FILE_DEFAULT_CHUNK_SIZE
+    overlap_size = process_request.overlap_size or app_settings.FILE_DEFAULT_OVERLAP_SIZE
+    do_reset = process_request.do_reset or False
     process_controller = ProcessController(project_id)
     # file_content = process_controller.get_file_content(file_id)
     file_chunks = process_controller.process_file_content(
@@ -75,7 +86,30 @@ async def process(
     )
     if not file_chunks:
         return JSONResponse(
-            {"error": "Failed to process file"},
+            {"error": ResponseStatus.FILE_UPLOAD_FAILED.value},
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    return file_chunks
+
+    file_chunks_records = [
+        DataChunk(
+            chunk_text=chunk.page_content,
+            chunk_metadata=chunk.metadata,
+            chunk_order=i + 1,
+            chunk_project_id=project.id,
+        )
+        for i, chunk in enumerate(file_chunks)
+    ]
+
+    if do_reset:
+        deleted_count = await chunk_model.delete_chunks_by_project_id(project.id)
+        logger.info(f"Deleted {deleted_count} chunks for project {project_id}")
+
+    no_records = await chunk_model.create_bulk_chunks(file_chunks_records, batch_size=100)
+    return JSONResponse(
+        {
+            "message": ResponseStatus.FILE_UPLOAD_SUCCESS.value,
+            "records": no_records,
+        },
+        status_code=status.HTTP_200_OK,
+    )
+    return no_records

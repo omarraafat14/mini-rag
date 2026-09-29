@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Project(BaseModel):
-    _id: ObjectId | None = Field(
+    id: ObjectId | None = Field(
         default=None, alias="_id", description="MongoDB ObjectId"
     )
     project_id: str = Field(..., description="The unique identifier of the project")
