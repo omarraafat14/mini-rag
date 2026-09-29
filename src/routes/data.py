@@ -28,7 +28,7 @@ async def upload_data(
     file: Annotated[UploadFile, File()],
     app_settings: Annotated[Settings, Depends(get_settings)],
 ):
-    project_model = ProjectModel(request.app.state.db)
+    project_model = await ProjectModel.create_instance(request.app.state.db)
     project = await project_model.get_or_create_project(project_id)
 
     data_controller = DataController()
@@ -70,10 +70,10 @@ async def process(
     process_request: ProcessRequest,
     app_settings: Annotated[Settings, Depends(get_settings)],
 ):
-    project_model = ProjectModel(request.app.state.db)
+    project_model = await ProjectModel.create_instance(request.app.state.db)
     project = await project_model.get_or_create_project(project_id)
 
-    chunk_model = ChunkModel(request.app.state.db)
+    chunk_model = await ChunkModel.create_instance(request.app.state.db)
 
     file_id = process_request.file_id
     chunk_size = process_request.chunk_size or app_settings.FILE_DEFAULT_CHUNK_SIZE
