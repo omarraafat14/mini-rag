@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DataChunk(BaseModel):
-    _id: ObjectId | None = Field(
+    id: ObjectId | None = Field(
         default=None, alias="_id", description="MongoDB ObjectId"
     )
     chunk_text: str = Field(
