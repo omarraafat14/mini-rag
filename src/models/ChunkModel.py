@@ -11,6 +11,19 @@ class ChunkModel(BaseDataModel):
         super().__init__(db_client)
         self.collection = self.db_client[DatabaseEnum.COLLECTION_CHUNK_NAME.value]
 
+    @classmethod
+    async def create_instance(cls, db_client: object):
+        instance = cls(db_client)
+        await instance.create_indexes()
+        return instance
+
+    async def create_indexes(self):
+        indexes = DataChunk.get_indexes()
+        for index in indexes:
+            await self.collection.create_index(
+                index["fields"], unique=index["unique"], name=index["name"]
+            )
+
     async def create_chunk(self, chunk: DataChunk) -> DataChunk:
         chunk_dict = chunk.model_dump(by_alias=True, exclude_none=True)
         result = await self.collection.insert_one(chunk_dict)
