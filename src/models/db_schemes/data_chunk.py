@@ -1,0 +1,29 @@
+from typing import Any
+
+from bson.objectid import ObjectId
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class DataChunk(BaseModel):
+    _id: ObjectId | None = Field(
+        default=None, alias="_id", description="MongoDB ObjectId"
+    )
+    chunk_text: str = Field(
+        ..., min_length=1, description="The text content of the data chunk"
+    )
+    chunk_metadata: dict[str, Any] = Field(
+        ..., description="The metadata for the data chunk"
+    )
+    chunk_order: int = Field(
+        ...,
+        gt=0,
+        description="The order of the data chunk within the project",
+    )
+    chunk_project_id: ObjectId = Field(
+        ..., description="The unique identifier of the project this data chunk belongs to"
+    )
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        arbitrary_types_allowed=True,
+    )
