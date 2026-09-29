@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class ProcessRequest(BaseModel):
-    file_id: str = Field(..., description="The ID of the file to process")
+    file_id: str | None = Field(None, description="The ID of the file to process")
     chunk_size: int | None = Field(
         100, description="The size of each chunk to process (in bytes)"
     )

@@ -20,6 +20,9 @@ class DataChunk(BaseModel):
     chunk_project_id: ObjectId = Field(
         ..., description="The unique identifier of the project this data chunk belongs to"
     )
+    chunk_asset_id: ObjectId = Field(
+        ..., description="The unique identifier of the asset this data chunk belongs to"
+    )
 
     model_config = ConfigDict(
         populate_by_name=True,

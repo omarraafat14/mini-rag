@@ -1,3 +1,4 @@
+import logging
 import os
 
 from langchain_community.document_loaders import PyMuPDFLoader, TextLoader
@@ -7,6 +8,8 @@ from models.enums.ProcessingEnum import ProcessingEnum
 
 from .BaseController import BaseController
 from .ProjectController import ProjectController
+
+logger = logging.getLogger(__name__)
 
 
 class ProcessController(BaseController):
@@ -24,6 +27,9 @@ class ProcessController(BaseController):
         file_extension = self.get_file_extension(file_id)
         file_path = os.path.join(self.project_path, file_id)
 
+        if not os.path.exists(file_path):
+            return None
+
         if file_extension == ProcessingEnum.PDF:
             return PyMuPDFLoader(file_path)
         elif file_extension == ProcessingEnum.TEXT:
@@ -32,16 +38,18 @@ class ProcessController(BaseController):
         else:
             raise ValueError(f"Unsupported file type: {file_extension}")
 
-    def get_file_content(self, file_id: str) -> list:
+    def get_file_content(self, file_id: str) -> list | None:
         """Return the content of the file as a list of documents."""
         loader = self.get_file_loader(file_id)
-        return loader.load()
+        return loader.load() if loader else None
 
     def process_file_content(
         self, file_id: str, chunk_size: int = 100, overlap_size: int = 20
     ) -> list:
         """Process the file content by splitting it into chunks."""
         documents = self.get_file_content(file_id)
+        if not documents:
+            logger.error(f"Error while processing file {file_id}")
         file_content_texts = [doc.page_content for doc in documents]
         file_content_meta = [doc.metadata for doc in documents]
 
