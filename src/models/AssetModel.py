@@ -29,7 +29,26 @@ class AssetModel(BaseDataModel):
         asset.id = result.inserted_id
         return asset
 
-    async def get_all_project_Assets(self, asset_project_id: str) -> list[Asset]:
-        return await self.collection.find(
-            {"asset_project_id": ObjectId(asset_project_id)}
+    async def get_all_project_Assets(
+        self, asset_project_id: str, asset_type: str
+    ) -> list[Asset]:
+        results = await self.collection.find(
+            {
+                "asset_project_id": ObjectId(asset_project_id),
+                "asset_type": asset_type,
+            },
         ).to_list(length=None)
+        return [Asset.model_validate(asset) for asset in results]
+
+    async def get_asset(
+        self, asset_project_id: ObjectId | None, asset_name: str
+    ) -> Asset | None:
+        asset_data = await self.collection.find_one(
+            {
+                "asset_project_id": asset_project_id,
+                "asset_name": asset_name,
+            }
+        )
+        if asset_data:
+            return Asset.model_validate(asset_data)
+        return None
