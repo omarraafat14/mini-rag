@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import Annotated
 
 import aiofiles
@@ -8,8 +9,9 @@ from fastapi.responses import JSONResponse
 from controllers import DataController, ProcessController
 from helpers.config import Settings, get_settings
 from models import ResponseStatus
+from models.AssetModel import AssetModel
 from models.ChunkModel import ChunkModel
-from models.db_schemes import DataChunk
+from models.db_schemes import Asset, DataChunk
 from models.ProjectModel import ProjectModel
 
 from .schemes import ProcessRequest
@@ -55,10 +57,18 @@ async def upload_data(
             {"error": "Failed to save file"},
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-
+    # store assets to database
+    asset_model = await AssetModel.create_instance(request.app.state.db)
+    asset_resource = Asset(
+        asset_project_id=project.id,
+        asset_type="file",
+        asset_name=file_id,
+        asset_size=os.path.getsize(file_path),
+    )
+    asset_instance = await asset_model.create_asset(asset_resource)
     return {
         # "project_id": str(project.id),
-        "file_id": file_id,
+        "file_id": str(asset_instance.id),
         "signal": ResponseStatus.FILE_UPLOAD_SUCCESS.value,
     }
 
