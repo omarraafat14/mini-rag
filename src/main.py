@@ -21,7 +21,7 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         # Teardown: Cleanly close connection pool on shutdown
-        client.close()
+        await client.close()
 
 
 app = FastAPI(lifespan=lifespan)
