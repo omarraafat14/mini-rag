@@ -18,3 +18,14 @@ class Project(BaseModel):
         if not value.isalnum():
             raise ValueError("Project ID can only contain alphanumeric characters")
         return value
+
+
+    @classmethod
+    def get_indexes(cls):
+        return [
+            {
+                "fields": [("project_id", 1)],
+                "unique": True,
+                "name": "unique_project_id_index",
+            }
+        ]

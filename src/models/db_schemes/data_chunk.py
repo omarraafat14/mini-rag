@@ -5,9 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DataChunk(BaseModel):
-    id: ObjectId | None = Field(
-        default=None, alias="_id", description="MongoDB ObjectId"
-    )
+    id: ObjectId | None = Field(default=None, alias="_id", description="MongoDB ObjectId")
     chunk_text: str = Field(
         ..., min_length=1, description="The text content of the data chunk"
     )
@@ -27,3 +25,18 @@ class DataChunk(BaseModel):
         populate_by_name=True,
         arbitrary_types_allowed=True,
     )
+
+    @classmethod
+    def get_indexes(cls):
+        return [
+            {
+                "fields": [("chunk_project_id", 1)],
+                "unique": False,
+                "name": "chunk_project_index",
+            },
+            # {
+            #     "fields": [("chunk_project_id", 1), ("chunk_order", 1)],
+            #     "unique": True,
+            #     "name": "unique_chunk_order_per_project_index",
+            # },
+        ]
