@@ -10,6 +10,7 @@ dependencies = [
     "langchain>=1.4.2",
     "langchain-community>=0.4.2",
     "langchain-text-splitters>=1.1.2",
+    "openai>=3.22.1",
     "pydantic-settings>=2.15.0",
     "pymongo>=4.18.2",
     "pymupdf>=1.28.2",
