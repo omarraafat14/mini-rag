@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 class OpenAIProvider(LLMInterface):
-    def __int__(
+    def __init__(
         self,
         api_key: str,
         api_url: Annotated[str, None],
@@ -31,10 +31,10 @@ class OpenAIProvider(LLMInterface):
 
         self.client = OpenAI(
             api_key=self.api_key,
-            api_url=self.api_url,
+            base_url=self.api_url or None,
         )
 
-    def set_generation_model(self, model_id: str = "text-embedding-3-small"):
+    def set_generation_model(self, model_id: str):
         self.generation_model_id = model_id
 
     def set_embedding_model(self, model_id: str, embedding_size: int):
@@ -45,7 +45,7 @@ class OpenAIProvider(LLMInterface):
         self,
         prompt: str,
         chat_history: Annotated[list, []],
-        max_output_token: Annotated[int, None],
+        max_output_tokens: Annotated[int, None],
         temperature: Annotated[float, None],
     ):
         if not self.client:
@@ -55,10 +55,10 @@ class OpenAIProvider(LLMInterface):
             logger.error("Generation model was not set.")
             return
 
-        max_output_token = max_output_token or self.default_output_max_output_token
+        max_output_token = max_output_tokens or self.default_output_max_output_token
         temperature = temperature or self.default_generation_temperature
 
-        chat_history.append(self.construct_prompt(prompt, OPenAIEnums.USER))
+        chat_history.append(self.construct_prompt(prompt, OPenAIEnums.USER.value))
 
         response = self.client.chat.completions.create(
             model=self.generation_model_id,
@@ -69,13 +69,12 @@ class OpenAIProvider(LLMInterface):
         if (
             not response
             or not response.choices
-            or len(response.choices) == 0
-            or not response.choices[0].content
+            or not response.choices[0].message.content
         ):
             logger.error("Error While generating text with OpenAI")
             return
 
-        return response.choices[0].message["content"]
+        return response.choices[0].message.content
 
     def embed_text(self, text: str, document_type: Annotated[str, None]):
         if not self.client:
@@ -86,7 +85,7 @@ class OpenAIProvider(LLMInterface):
             return
 
         response = self.client.embeddings.create(
-            model=self.generation_model_id,
+            model=self.embedding_model_id,
             input=text,
             encoding_format="float",
         )
