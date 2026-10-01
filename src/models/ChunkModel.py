@@ -54,3 +54,16 @@ class ChunkModel(BaseDataModel):
     async def delete_chunks_by_project_id(self, project_id: ObjectId) -> int:
         result = await self.collection.delete_many({"chunk_project_id": project_id})
         return result.deleted_count
+
+    async def get_chunks_by_project_id(
+        self, project_id: ObjectId, page_no: int = 1, page_size: int = 100
+    ) -> list[DataChunk]:
+        cursor = (
+            self.collection.find({"chunk_project_id": project_id})
+            .skip((page_no - 1) * page_size)
+            .limit(page_size)
+        )
+        chunks = []
+        async for document in cursor:
+            chunks.append(DataChunk.model_validate(document))
+        return chunks
