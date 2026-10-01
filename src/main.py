@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from pymongo import AsyncMongoClient
 
 from helpers.config import get_settings
-from routes import base_router, data_router
+from routes import base_router, data_router, nlp_router
 from stores.llm.LLMProviderFactory import LLMProviderFactory
 from stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 
@@ -48,3 +48,4 @@ app = FastAPI(lifespan=lifespan)
 
 app.include_router(base_router)
 app.include_router(data_router)
+app.include_router(nlp_router)
