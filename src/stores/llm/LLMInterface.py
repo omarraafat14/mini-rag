@@ -21,7 +21,7 @@ class LLMInterface(ABC):
         self,
         prompt: str,
         chat_history: Annotated[list, []],
-        max_output_token: Annotated[int, None],
+        max_output_tokens: Annotated[int, None],
         temperature: Annotated[float, None],
     ):
         pass
