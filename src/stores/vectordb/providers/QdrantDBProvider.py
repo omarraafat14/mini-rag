@@ -104,7 +104,7 @@ class QdrantDBProvider(VectorDBInterface):
             metadata = [None] * len(texts)
 
         if record_ids is None:
-            record_ids = [str(uuid4()) for _ in texts]
+            record_ids = list(range(len(texts)))
 
         expected_length = len(texts)
         if not all(
