@@ -4,6 +4,8 @@ from uuid import uuid4
 
 from qdrant_client import QdrantClient, models
 
+from models.db_schemes import RetrievedDocument
+
 from ..VectorDBEnums import DistanceMethodEnums
 from ..VectorDBInterface import VectorDBInterface
 
@@ -156,4 +158,15 @@ class QdrantDBProvider(VectorDBInterface):
             query=vector,
             limit=limit,
         )
-        return response.points
+        if not response or not response.points:
+            logger.warning(
+                f"No results found for collection: {collection_name} with the given vector."
+            )
+            return []
+        return [
+            RetrievedDocument(
+                text=result.payload.get("text", ""),
+                score=result.score,
+            )
+            for result in response.points
+        ]
