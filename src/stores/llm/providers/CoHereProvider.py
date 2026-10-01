@@ -29,7 +29,7 @@ class CoHereProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = cohere.Client(api_key=self.api_key)
+        self.client = cohere.ClientV2(api_key=self.api_key)
 
     def set_generation_model(self, model_id: str):
         self.generation_model_id = model_id
@@ -93,6 +93,7 @@ class CoHereProvider(LLMInterface):
             model=self.embedding_model_id,
             texts=[self.process_text(text)],
             input_type=input_type,
+            output_dimension=self.embedding_size,
             embedding_types=["float"],
         )
 
