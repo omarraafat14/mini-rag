@@ -82,3 +82,27 @@ class NLPController(BaseController):
         return [
             result.model_dump(mode="json", exclude_none=True) for result in search_results
         ]
+
+    def answer_rag_question(
+        self, project_id: str, query: str, top_k: int = 5
+    ) -> str | None:
+        # Search for relevant documents in the vector database
+        search_results = self.search_vector_db_collection(
+            project_id=project_id, query=query, top_k=top_k
+        )
+        if not search_results:
+            logger.warning(
+                f"No relevant documents found for project_id: {project_id} and query: {query}"
+            )
+            return None
+        # Extract the text from the search results
+        context = " ".join(
+            [
+                result["payload"]["text"]
+                for result in search_results
+                if "payload" in result and "text" in result["payload"]
+            ]
+        )
+        # Generate an answer using the generation client
+        answer = self.generation_client.generate_answer(question=query, context=context)
+        return answer
