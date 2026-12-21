@@ -1,0 +1,12 @@
+# The build context is the repository root: send only what the image needs
+*
+!pyproject.toml
+!uv.lock
+!src/
+
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
+src/assets/files
+src/assets/database
