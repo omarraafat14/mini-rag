@@ -43,3 +43,13 @@ class DataChunk(BaseModel):
             #     "name": "unique_chunk_order_per_project_index",
             # },
         ]
+
+
+class RetrievedDocument(BaseModel):
+    text: str
+    score: float
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        arbitrary_types_allowed=True,
+    )
